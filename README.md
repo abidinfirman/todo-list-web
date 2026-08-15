@@ -21,7 +21,8 @@ tanpa server — cukup buka `index.html`. Data tersimpan di `localStorage`.
 **Lainnya**
 - Dashboard progres: cincin persentase + statistik Aktif / Hari ini / Telat
 - Undo lewat toast untuk penghapusan, hapus-massal, dan impor
-- Ekspor & impor data JSON (backup / pindah perangkat), duplikat otomatis dilewati
+- Panel **Data** untuk cadangkan & pulihkan: ekspor JSON sekali klik, impor lewat
+  seret-dan-lepas berkas, dengan penjelasan dampak tiap aksi dan pesan galat yang spesifik
 - Mode gelap & terang, mengikuti preferensi sistem pada pembukaan pertama
 - Filter, urutan, dan tema tersimpan antar sesi
 - Responsif untuk layar ponsel

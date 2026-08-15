@@ -59,6 +59,11 @@
 
 * { box-sizing: border-box; }
 
+/* Atribut [hidden] harus selalu menang atas display dari kelas mana pun.
+   Tanpa ini, aturan seperti `.modal { display: grid }` membuat elemen ber-atribut
+   hidden tetap ter-render dan menutupi/menelan klik ke seluruh halaman. */
+[hidden] { display: none !important; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
@@ -767,6 +772,250 @@ kbd {
 
 .toast__btn:hover { background: rgba(255, 255, 255, .22); }
 
+.toast__icon { font-size: 15px; line-height: 1; }
+.toast--ok  { border-left: 3px solid #34d399; }
+.toast--err { border-left: 3px solid #f87171; }
+
+/* =====================================================
+   Tombol Data di hero
+   ===================================================== */
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  color: var(--muted);
+  border-radius: 11px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform .15s, background .15s, color .15s, border-color .15s;
+}
+
+.ghost-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* =====================================================
+   Panel Data (modal)
+   ===================================================== */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px 14px;
+}
+
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 17, 22, .5);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.modal__sheet {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 22px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translateY(12px) scale(.98);
+  transition: opacity .2s ease, transform .2s cubic-bezier(.34, 1.3, .64, 1);
+}
+
+.modal.is-open .modal__backdrop { opacity: 1; }
+.modal.is-open .modal__sheet { opacity: 1; transform: none; }
+
+.modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.modal__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.modal__sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 40ch;
+}
+
+.modal__close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: var(--raised);
+  color: var(--muted);
+  border-radius: 10px;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+.modal__close:hover { background: var(--high-soft); color: var(--danger); }
+
+/* ---- kartu aksi ---- */
+.datacard {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.datacard + .datacard { margin-top: 12px; }
+
+.datacard__head { display: flex; gap: 12px; align-items: flex-start; }
+
+.datacard__icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.datacard__icon--down { background: var(--accent-soft); color: var(--accent); }
+.datacard__icon--up   { background: var(--low-soft);    color: var(--low); }
+
+.datacard__title { margin: 0; font-size: 14.5px; font-weight: 650; }
+
+.datacard__desc {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.facts {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.facts li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.facts li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--low);
+  font-weight: 700;
+}
+
+.facts b { color: var(--text); font-weight: 600; }
+
+code {
+  padding: 1px 5px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .9em;
+}
+
+.datacard code { background: var(--surface-solid); }
+
+.btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .15s, filter .15s, box-shadow .15s;
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(91, 91, 214, .3);
+}
+
+.btn--primary:hover { filter: brightness(1.07); box-shadow: 0 6px 20px rgba(91, 91, 214, .4); }
+.btn--primary:active { transform: translateY(1px) scale(.99); }
+
+/* ---- area seret berkas ---- */
+.dropzone {
+  margin-top: 14px;
+  padding: 22px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+  border: 2px dashed var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface-solid);
+  cursor: pointer;
+  outline: none;
+  transition: border-color .18s, background .18s, transform .18s;
+}
+
+.dropzone:hover,
+.dropzone:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+
+.dropzone.is-dragover {
+  border-color: var(--low);
+  background: var(--low-soft);
+  transform: scale(1.015);
+}
+
+.dropzone__icon { font-size: 26px; line-height: 1; margin-bottom: 4px; }
+.dropzone__title { font-size: 13.5px; font-weight: 600; }
+.dropzone__hint { font-size: 12.5px; color: var(--muted); }
+
+.modal__note {
+  margin: 16px 0 0;
+  padding: 11px 13px;
+  background: var(--accent-soft);
+  border-radius: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
 /* =====================================================
    Responsif
    ===================================================== */
@@ -786,6 +1035,11 @@ kbd {
   .toolbar__right { width: 100%; }
   .item__grip { display: none; }
   .item__delete { opacity: 1; }
+
+  .modal { padding: 12px 10px; }
+  .modal__sheet { padding: 18px 16px; border-radius: 16px; max-height: calc(100vh - 24px); }
+  .datacard { padding: 14px; }
+  .dropzone { padding: 18px 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

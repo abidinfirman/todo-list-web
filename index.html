@@ -22,9 +22,9 @@
           <p class="hero__date" id="today"></p>
         </div>
         <div class="hero__actions">
-          <button class="icon-btn" id="exportBtn" type="button" title="Ekspor data (JSON)" aria-label="Ekspor data">⬇</button>
-          <button class="icon-btn" id="importBtn" type="button" title="Impor data (JSON)" aria-label="Impor data">⬆</button>
-          <input type="file" id="importFile" accept="application/json,.json" hidden>
+          <button class="ghost-btn" id="dataBtn" type="button" title="Cadangkan &amp; pulihkan data">
+            <span aria-hidden="true">💾</span> Data
+          </button>
           <button class="icon-btn" id="themeToggle" type="button" title="Ganti tema" aria-label="Ganti tema">🌙</button>
         </div>
       </div>
@@ -131,8 +131,71 @@
   </p>
 
   <div class="toast" id="toast" hidden>
+    <span class="toast__icon" id="toastIcon" aria-hidden="true"></span>
     <span id="toastText"></span>
     <button class="toast__btn" id="toastUndo" type="button">Urungkan</button>
+  </div>
+
+  <!-- ================= PANEL DATA ================= -->
+  <div class="modal" id="dataModal" hidden>
+    <div class="modal__backdrop" data-close></div>
+
+    <div class="modal__sheet" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle">
+      <header class="modal__head">
+        <div>
+          <h2 class="modal__title" id="dataModalTitle">Cadangkan &amp; Pulihkan Data</h2>
+          <p class="modal__sub">Tugasmu hanya tersimpan di browser ini. Gunakan cadangan untuk memindahkannya ke perangkat lain.</p>
+        </div>
+        <button class="modal__close" data-close type="button" aria-label="Tutup panel">&times;</button>
+      </header>
+
+      <!-- ---- EKSPOR ---- -->
+      <section class="datacard">
+        <div class="datacard__head">
+          <span class="datacard__icon datacard__icon--down">⬇</span>
+          <div>
+            <h3 class="datacard__title">Ekspor — simpan cadangan</h3>
+            <p class="datacard__desc">Mengunduh seluruh tugasmu menjadi satu berkas <code>.json</code>. Data di aplikasi tidak berubah sama sekali.</p>
+          </div>
+        </div>
+        <ul class="facts">
+          <li>Berisi <b id="exportCount">0 tugas</b></li>
+          <li>Nama berkas <code id="exportName">daftar-tugas.json</code></li>
+          <li>Tersimpan ke folder Unduhan browser</li>
+        </ul>
+        <button class="btn btn--primary" id="doExport" type="button">⬇ Unduh berkas cadangan</button>
+      </section>
+
+      <!-- ---- IMPOR ---- -->
+      <section class="datacard">
+        <div class="datacard__head">
+          <span class="datacard__icon datacard__icon--up">⬆</span>
+          <div>
+            <h3 class="datacard__title">Impor — pulihkan cadangan</h3>
+            <p class="datacard__desc">Membaca berkas <code>.json</code> hasil ekspor dan menambahkan isinya ke daftar tugasmu.</p>
+          </div>
+        </div>
+
+        <div class="dropzone" id="dropzone" tabindex="0" role="button"
+             aria-label="Seret berkas JSON ke sini atau klik untuk memilih berkas">
+          <span class="dropzone__icon">📂</span>
+          <b class="dropzone__title">Seret berkas <code>.json</code> ke sini</b>
+          <span class="dropzone__hint">atau klik untuk memilih dari komputer</span>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+
+        <ul class="facts">
+          <li><b>Aman:</b> tugas yang sudah ada tidak dihapus — data hanya ditambahkan</li>
+          <li>Tugas yang sama persis otomatis dilewati, tidak akan dobel</li>
+          <li>Salah impor? Tekan <b>Urungkan</b> pada notifikasi yang muncul</li>
+        </ul>
+      </section>
+
+      <p class="modal__note">
+        💡 Data tersimpan di <code>localStorage</code> browser ini. Membersihkan riwayat &amp; data situs
+        akan menghapusnya, jadi ekspor berkala adalah cara teraman menyimpan cadangan.
+      </p>
+    </div>
   </div>
 
   <script src="app.js"></script>

@@ -24,9 +24,13 @@
     clearDone: $('clearDone'),
     toggleAll: $('toggleAll'),
     themeToggle: $('themeToggle'),
-    exportBtn: $('exportBtn'),
-    importBtn: $('importBtn'),
+    dataBtn: $('dataBtn'),
+    dataModal: $('dataModal'),
+    doExport: $('doExport'),
+    dropzone: $('dropzone'),
     importFile: $('importFile'),
+    exportCount: $('exportCount'),
+    exportName: $('exportName'),
     today: $('today'),
     ringFill: $('ringFill'),
     ringLabel: $('ringLabel'),
@@ -39,6 +43,7 @@
     catName: $('categoryFilterName'),
     catClear: $('clearCategoryFilter'),
     toast: $('toast'),
+    toastIcon: $('toastIcon'),
     toastText: $('toastText'),
     toastUndo: $('toastUndo')
   };
@@ -522,15 +527,21 @@
   var toastTimer = null;
   var undoSnapshot = null;
 
-  function showToast(message, snapshot) {
+  // tone: 'info' (bawaan) | 'ok' | 'err'
+  function showToast(message, snapshot, tone) {
     undoSnapshot = snapshot || null;
     els.toastText.textContent = message;
     els.toastUndo.hidden = !snapshot;
+
+    els.toast.classList.remove('toast--ok', 'toast--err');
+    if (tone === 'ok' || tone === 'err') els.toast.classList.add('toast--' + tone);
+    els.toastIcon.textContent = tone === 'ok' ? '✓' : tone === 'err' ? '⚠' : '';
+
     els.toast.hidden = false;
     requestAnimationFrame(function () { els.toast.classList.add('is-visible'); });
 
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(hideToast, 5000);
+    toastTimer = setTimeout(hideToast, tone === 'err' ? 7000 : 5000);
   }
 
   function hideToast() {
@@ -643,50 +654,151 @@
   });
 
   /* ==========================================================
-     Ekspor / impor
+     Panel Data (modal)
      ========================================================== */
-  els.exportBtn.addEventListener('click', function () {
+  function exportFileName() { return 'daftar-tugas-' + todayKey() + '.json'; }
+
+  function openDataModal() {
+    var done = todos.filter(function (t) { return t.done; }).length;
+    els.exportCount.textContent = todos.length + ' tugas' +
+      (todos.length ? ' (' + (todos.length - done) + ' aktif, ' + done + ' selesai)' : '');
+    els.exportName.textContent = exportFileName();
+    els.dataModal.hidden = false;
+    void els.dataModal.offsetWidth; // paksa reflow agar transisi masuk ikut berjalan
+    els.dataModal.classList.add('is-open');
+    els.doExport.focus();
+  }
+
+  function closeDataModal() {
+    els.dataModal.classList.remove('is-open');
+    setTimeout(function () { els.dataModal.hidden = true; }, 200);
+    els.dataBtn.focus();
+  }
+
+  els.dataBtn.addEventListener('click', openDataModal);
+
+  els.dataModal.addEventListener('click', function (e) {
+    if (e.target.hasAttribute('data-close')) closeDataModal();
+  });
+
+  /* ---- ekspor ---- */
+  els.doExport.addEventListener('click', function () {
+    if (!todos.length) {
+      showToast('Belum ada tugas untuk diekspor', null, 'err');
+      return;
+    }
     var blob = new Blob([JSON.stringify(todos, null, 2)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'daftar-tugas-' + todayKey() + '.json';
+    a.download = exportFileName();
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    showToast('Data diekspor (' + todos.length + ' tugas)');
+
+    closeDataModal();
+    showToast(todos.length + ' tugas diunduh ke ' + exportFileName(), null, 'ok');
   });
 
-  els.importBtn.addEventListener('click', function () { els.importFile.click(); });
-
-  els.importFile.addEventListener('change', function () {
-    var file = els.importFile.files && els.importFile.files[0];
+  /* ---- impor ---- */
+  function importFromFile(file) {
     if (!file) return;
+
+    if (!/\.json$/i.test(file.name) && file.type !== 'application/json') {
+      showToast('Berkas harus berformat .json — "' + truncate(file.name, 24) + '" tidak didukung', null, 'err');
+      return;
+    }
+
     var reader = new FileReader();
+
+    reader.onerror = function () {
+      showToast('Berkas gagal dibaca. Coba pilih ulang.', null, 'err');
+    };
+
     reader.onload = function () {
       var parsed;
       try { parsed = JSON.parse(reader.result); } catch (e) { parsed = null; }
-      if (!Array.isArray(parsed)) { showToast('File tidak valid — harus berupa JSON array'); return; }
+
+      if (!Array.isArray(parsed)) {
+        showToast('Isi berkas tidak dikenali — gunakan berkas hasil ekspor aplikasi ini', null, 'err');
+        return;
+      }
 
       var incoming = parsed.map(normalize).filter(Boolean);
-      if (!incoming.length) { showToast('Tidak ada tugas yang bisa diimpor'); return; }
+      if (!incoming.length) {
+        showToast('Berkas terbaca, tapi tidak berisi tugas apa pun', null, 'err');
+        return;
+      }
 
       var snapshot = todos.slice();
       var existing = {};
       todos.forEach(function (t) { existing[t.id] = true; });
+
       var added = 0;
       incoming.forEach(function (t) {
         if (existing[t.id]) return;
+        existing[t.id] = true;
         todos.push(t);
         added++;
       });
+
+      var skipped = incoming.length - added;
+
+      if (!added) {
+        showToast('Semua ' + incoming.length + ' tugas sudah ada — tidak ada yang ditambahkan', null, 'ok');
+        return;
+      }
+
       saveTodos();
       render();
-      showToast(added + ' tugas diimpor' + (added < incoming.length ? ' (' + (incoming.length - added) + ' duplikat dilewati)' : ''), snapshot);
+      closeDataModal();
+      showToast(
+        added + ' tugas diimpor' + (skipped ? ' · ' + skipped + ' duplikat dilewati' : ''),
+        snapshot,
+        'ok'
+      );
     };
+
     reader.readAsText(file);
+  }
+
+  els.dropzone.addEventListener('click', function () { els.importFile.click(); });
+
+  els.dropzone.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); els.importFile.click(); }
+  });
+
+  els.importFile.addEventListener('change', function () {
+    importFromFile(els.importFile.files && els.importFile.files[0]);
     els.importFile.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach(function (evt) {
+    els.dropzone.addEventListener(evt, function (e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      els.dropzone.classList.add('is-dragover');
+    });
+  });
+
+  ['dragleave', 'dragend'].forEach(function (evt) {
+    els.dropzone.addEventListener(evt, function () {
+      els.dropzone.classList.remove('is-dragover');
+    });
+  });
+
+  els.dropzone.addEventListener('drop', function (e) {
+    e.preventDefault();
+    els.dropzone.classList.remove('is-dragover');
+    importFromFile(e.dataTransfer.files && e.dataTransfer.files[0]);
+  });
+
+  // cegah browser membuka berkas jika dilepas di luar area seret
+  ['dragover', 'drop'].forEach(function (evt) {
+    document.addEventListener(evt, function (e) {
+      if (!els.dropzone.contains(e.target)) e.preventDefault();
+    });
   });
 
   /* ==========================================================
@@ -707,6 +819,14 @@
      Pintasan keyboard
      ========================================================== */
   document.addEventListener('keydown', function (e) {
+    // Esc menutup panel Data lebih dulu, apa pun elemen yang sedang fokus
+    if (e.key === 'Escape' && !els.dataModal.hidden) {
+      e.preventDefault();
+      closeDataModal();
+      return;
+    }
+    if (!els.dataModal.hidden) return;
+
     var el = document.activeElement;
     var typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ||
       el.tagName === 'SELECT' || el.isContentEditable);

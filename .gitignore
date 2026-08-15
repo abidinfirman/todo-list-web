@@ -1,0 +1,17 @@
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Log & sementara
+*.log
+*.tmp
+
+# Hasil ekspor aplikasi
+daftar-tugas-*.json

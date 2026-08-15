@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Tugas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <span class="orb orb--1"></span>
+    <span class="orb orb--2"></span>
+    <span class="orb orb--3"></span>
+  </div>
+
+  <main class="app">
+    <!-- ================= HERO ================= -->
+    <header class="hero">
+      <div class="hero__row">
+        <div>
+          <h1 class="hero__title">Daftar Tugas</h1>
+          <p class="hero__date" id="today"></p>
+        </div>
+        <div class="hero__actions">
+          <button class="icon-btn" id="exportBtn" type="button" title="Ekspor data (JSON)" aria-label="Ekspor data">⬇</button>
+          <button class="icon-btn" id="importBtn" type="button" title="Impor data (JSON)" aria-label="Impor data">⬆</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+          <button class="icon-btn" id="themeToggle" type="button" title="Ganti tema" aria-label="Ganti tema">🌙</button>
+        </div>
+      </div>
+
+      <div class="progress">
+        <div class="ring">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle class="ring__track" cx="24" cy="24" r="20"></circle>
+            <circle class="ring__fill" id="ringFill" cx="24" cy="24" r="20"></circle>
+          </svg>
+          <span class="ring__label" id="ringLabel">0%</span>
+        </div>
+        <div class="progress__info">
+          <strong id="progressTitle">Belum ada tugas</strong>
+          <span id="progressSub">Tambahkan tugas pertamamu di bawah</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="statActive">0</b><span>Aktif</span></div>
+          <div class="stat stat--today"><b id="statToday">0</b><span>Hari ini</span></div>
+          <div class="stat stat--late"><b id="statOverdue">0</b><span>Telat</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= COMPOSER ================= -->
+    <form class="composer" id="todoForm" autocomplete="off">
+      <div class="composer__main">
+        <input class="composer__input" id="todoInput" type="text" maxlength="200"
+               placeholder="Apa yang ingin kamu kerjakan?" required>
+        <button class="composer__submit" type="submit" title="Tambah tugas (Enter)">Tambah</button>
+      </div>
+
+      <div class="composer__meta">
+        <label class="field" title="Tenggat waktu">
+          <span class="field__icon">📅</span>
+          <input type="date" id="todoDue">
+        </label>
+
+        <label class="field" title="Kategori">
+          <span class="field__icon">🏷️</span>
+          <input type="text" id="todoCategory" list="categoryList" maxlength="24" placeholder="Kategori">
+        </label>
+        <datalist id="categoryList"></datalist>
+
+        <div class="prio" id="prioGroup" role="group" aria-label="Prioritas">
+          <button class="prio__btn" data-prio="low" type="button">Rendah</button>
+          <button class="prio__btn is-active" data-prio="normal" type="button">Normal</button>
+          <button class="prio__btn" data-prio="high" type="button">Tinggi</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- ================= TOOLBAR ================= -->
+    <div class="toolbar">
+      <div class="chips" id="filterGroup" role="group" aria-label="Filter">
+        <button class="chip is-active" data-filter="all" type="button">Semua</button>
+        <button class="chip" data-filter="active" type="button">Aktif</button>
+        <button class="chip" data-filter="done" type="button">Selesai</button>
+        <button class="chip" data-filter="today" type="button">Hari ini</button>
+        <button class="chip" data-filter="overdue" type="button">Telat</button>
+      </div>
+
+      <div class="toolbar__right">
+        <div class="search">
+          <span class="search__icon">🔍</span>
+          <input id="searchInput" type="search" placeholder="Cari...  ( / )" aria-label="Cari tugas">
+        </div>
+        <select class="sort" id="sortSelect" aria-label="Urutkan">
+          <option value="manual">Urutan manual</option>
+          <option value="due">Tenggat terdekat</option>
+          <option value="priority">Prioritas</option>
+          <option value="created">Terbaru</option>
+          <option value="alpha">A → Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="active-filter" id="categoryFilterBar" hidden>
+      Kategori: <b id="categoryFilterName"></b>
+      <button class="active-filter__clear" id="clearCategoryFilter" type="button">×</button>
+    </div>
+
+    <!-- ================= LIST ================= -->
+    <ul class="list" id="todoList"></ul>
+
+    <div class="empty" id="emptyState" hidden>
+      <div class="empty__art">🗒️</div>
+      <p class="empty__title" id="emptyTitle"></p>
+      <p class="empty__sub" id="emptySub"></p>
+    </div>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="footer">
+      <span id="counter">0 tugas</span>
+      <div class="footer__actions">
+        <button class="link-btn" id="toggleAll" type="button">Tandai semua selesai</button>
+        <button class="link-btn link-btn--danger" id="clearDone" type="button" hidden>Hapus yang selesai</button>
+      </div>
+    </footer>
+  </main>
+
+  <p class="hint">
+    Pintasan: <kbd>/</kbd> cari · <kbd>N</kbd> tugas baru · <kbd>Esc</kbd> batal · seret <span class="grip-demo">⠿</span> untuk mengurutkan
+  </p>
+
+  <div class="toast" id="toast" hidden>
+    <span id="toastText"></span>
+    <button class="toast__btn" id="toastUndo" type="button">Urungkan</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
